@@ -65,6 +65,13 @@ exported; records without them remain in the report but are excluded from the
 GeoPackage. Exported attributes retain the source column names, including
 `codice`; a missing or invalid Z is stored as an empty attribute.
 
+## Interactive menu
+
+Run `python TotalStation.py` to use the interactive text menu. It lets you
+choose the input CSV, set the CRS, check the validation report, and export a
+GeoPackage. Existing output files require confirmation before they are
+overwritten.
+
 ## Tests
 
 ```powershell
