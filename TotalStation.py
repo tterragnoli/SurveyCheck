@@ -5,7 +5,7 @@ from pathlib import Path
 from pyproj import CRS
 from pyproj.exceptions import CRSError
 
-from totalstation_gpkg.cli import _print_report
+from totalstation_gpkg.cli import format_validation_report
 from totalstation_gpkg.csv_reader import CSVFormatError, read_points
 from totalstation_gpkg.geopackage import export_geopackage
 from totalstation_gpkg.validation import validate_points
@@ -59,7 +59,7 @@ def main() -> None:
             try:
                 records = read_points(input_csv)
                 report = validate_points(records)
-                _print_report(report)
+                print(format_validation_report(report))
             except (CSVFormatError, OSError, ValueError) as error:
                 print(f"Error: {error}")
         elif choice == "4":
@@ -85,7 +85,7 @@ def main() -> None:
                 CRS.from_user_input(crs)
                 records = read_points(input_csv)
                 report = validate_points(records)
-                _print_report(report)
+                print(format_validation_report(report))
                 exported = export_geopackage(records, output_path, crs)
                 excluded = len(records) - exported
                 print(f"Exported {exported} points to {output_path}.")

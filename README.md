@@ -72,6 +72,12 @@ choose the input CSV, set the CRS, check the validation report, and export a
 GeoPackage. Existing output files require confirmation before they are
 overwritten.
 
+## Graphical interface
+
+Run `python TotalStationGUI.py` to open the Tkinter interface. Choose a CSV,
+enter a CRS such as `EPSG:32632`, check the validation report, or export the
+data to a GeoPackage.
+
 ## Tests
 
 ```powershell
