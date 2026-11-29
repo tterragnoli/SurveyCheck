@@ -27,11 +27,10 @@ def test_validation_finds_duplicate_ids_and_per_code_height_outlier():
 
     report = validate_points(records)
 
-    assert report.duplicate_ids[0].point_id == "A"
-    assert report.duplicate_ids[0].line_numbers == (2, 6)
-    assert [(item.point_id, item.code) for item in report.anomalous_heights] == [
-        ("A", "MANHOLE")
-    ]
+    assert report["duplicates"] == ["  Duplicate ID 'A': rows 2, 6"]
+    assert report["anomalies"][0].startswith(
+        "  Anomalous elevation: row 6, ID 'A', code 'MANHOLE', Z=100 (z-MAD="
+    )
 
 
 def test_validation_skips_codes_with_fewer_than_five_valid_heights():
@@ -39,7 +38,7 @@ def test_validation_skips_codes_with_fewer_than_five_valid_heights():
         [_record(2, "A", 1.0), _record(3, "B", 100.0), _record(4, "C", 1.0)]
     )
 
-    assert report.anomalous_heights == ()
+    assert report["anomalies"] == ["  No anomalous elevations."]
 
 
 def test_validation_flags_values_different_from_median_when_mad_is_zero():
@@ -53,14 +52,15 @@ def test_validation_flags_values_different_from_median_when_mad_is_zero():
 
     report = validate_points(records)
 
-    assert len(report.anomalous_heights) == 1
-    assert report.anomalous_heights[0].point_id == "E"
-    assert report.anomalous_heights[0].modified_z_score is None
+    assert report["anomalies"] == [
+        "  Anomalous elevation: row 6, ID 'E', code 'MANHOLE', "
+        "Z=12 (MAD is zero)"
+    ]
 
 
 def test_validation_tolerance_ignores_close_elevations_with_nonzero_mad():
     records = [
-        _record(2, "A", 10.0),
+        _record(2, "A", 9.9),
         _record(3, "B", 10.0),
         _record(4, "C", 10.0),
         _record(5, "D", 10.02),
@@ -69,7 +69,9 @@ def test_validation_tolerance_ignores_close_elevations_with_nonzero_mad():
 
     report = validate_points(records)
 
-    assert [item.point_id for item in report.anomalous_heights] == ["E"]
+    assert report["anomalies"][0].startswith(
+        "  Anomalous elevation: row 6, ID 'E', code 'MANHOLE', Z=12 (z-MAD="
+    )
 
 
 def test_validation_tolerance_ignores_close_elevations_when_mad_is_zero():
@@ -83,7 +85,7 @@ def test_validation_tolerance_ignores_close_elevations_when_mad_is_zero():
 
     report = validate_points(records)
 
-    assert report.anomalous_heights == ()
+    assert report["anomalies"] == ["  No anomalous elevations."]
 
 
 def test_validation_ignores_exact_tolerance_with_floating_point_rounding():
@@ -97,4 +99,28 @@ def test_validation_ignores_exact_tolerance_with_floating_point_rounding():
 
     report = validate_points(records)
 
-    assert report.anomalous_heights == ()
+    assert report["anomalies"] == ["  No anomalous elevations."]
+
+
+def test_validation_returns_ready_to_print_missing_and_invalid_messages():
+    record = PointRecord(
+        line_number=2,
+        point_id="A",
+        x=None,
+        y=1.0,
+        z=None,
+        code=None,
+        missing_fields=("x", "z", "codice"),
+        invalid_numeric_fields=("y",),
+    )
+
+    report = validate_points([record])
+
+    assert report["duplicates"] == ["  No duplicate IDs."]
+    assert report["missing"] == [
+        "  Missing value: row 2, field x",
+        "  Missing value: row 2, field z",
+        "  Missing value: row 2, field codice",
+    ]
+    assert report["invalid"] == ["  Invalid number: row 2, field y"]
+    assert report["anomalies"] == ["  No anomalous elevations."]

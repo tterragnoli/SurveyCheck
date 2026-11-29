@@ -9,9 +9,9 @@ from pyproj import CRS
 from pyproj.exceptions import CRSError
 
 from totalstation_gpkg.cli import format_validation_report
-from totalstation_gpkg.csv_reader import CSVFormatError, PointRecord, read_points
+from totalstation_gpkg.csv_reader import PointRecord, read_points
 from totalstation_gpkg.geopackage import export_geopackage
-from totalstation_gpkg.validation import ValidationReport, validate_points
+from totalstation_gpkg.validation import validate_points
 
 
 class TotalStationGUI:
@@ -71,7 +71,7 @@ class TotalStationGUI:
             self.report_text.delete("1.0", tk.END)
             self.report_text.configure(state=tk.DISABLED)
 
-    def _read_and_validate(self) -> tuple[list[PointRecord], ValidationReport]:
+    def _read_and_validate(self) -> tuple[list[PointRecord], dict[str, list[str]]]:
         if self.csv_path is None:
             raise ValueError("Choose an input CSV file first.")
         records = read_points(self.csv_path)
@@ -84,7 +84,7 @@ class TotalStationGUI:
             self.report_text.delete("1.0", tk.END)
             self.report_text.insert(tk.END, format_validation_report(report))
             self.report_text.configure(state=tk.DISABLED)
-        except (CSVFormatError, OSError, ValueError) as error:
+        except (OSError, ValueError) as error:
             messagebox.showerror("Unable to check data", str(error), parent=self.root)
 
     def _export_geopackage(self) -> None:
@@ -123,7 +123,7 @@ class TotalStationGUI:
                 f"Error writing GeoPackage: {error}",
                 parent=self.root,
             )
-        except (CSVFormatError, CRSError, OSError, ValueError) as error:
+        except (CRSError, OSError, ValueError) as error:
             messagebox.showerror("Unable to export", str(error), parent=self.root)
 
 

@@ -7,7 +7,7 @@ from pyproj import CRS
 from pyproj.exceptions import CRSError
 
 from totalstation_gpkg.cli import format_validation_report
-from totalstation_gpkg.csv_reader import CSVFormatError, read_points
+from totalstation_gpkg.csv_reader import read_points
 from totalstation_gpkg.geopackage import export_geopackage
 from totalstation_gpkg.validation import validate_points
 
@@ -65,7 +65,7 @@ def main() -> None:
                 records = read_points(input_csv)
                 report = validate_points(records)
                 print(format_validation_report(report))
-            except (CSVFormatError, OSError, ValueError) as error:
+            except (OSError, ValueError) as error:
                 print(f"Error: {error}")
         elif choice == "4":
             if input_csv is None:
@@ -110,7 +110,7 @@ def main() -> None:
                     )
             except (DataLayerError, DataSourceError) as error:
                 print(f"Error writing GeoPackage: {error}")
-            except (CSVFormatError, CRSError, OSError, ValueError) as error:
+            except (CRSError, OSError, ValueError) as error:
                 print(f"Error: {error}")
         elif choice == "5":
             print("Goodbye.")

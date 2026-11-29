@@ -1,10 +1,8 @@
-from pathlib import Path
 from unittest.mock import Mock
 
 from pyogrio.errors import DataLayerError
 
 import TotalStationGUI
-from totalstation_gpkg.validation import ValidationReport
 
 
 class _FakeText:
@@ -44,7 +42,15 @@ def test_gui_shows_pyogrio_export_errors_in_a_message_box(monkeypatch, tmp_path)
     gui.csv_path = tmp_path / "points.csv"
     gui.crs_entry = Mock()
     gui.crs_entry.get.return_value = "EPSG:32632"
-    gui._read_and_validate = lambda: ([], ValidationReport((), (), (), ()))
+    gui._read_and_validate = lambda: (
+        [],
+        {
+            "duplicates": ["  No duplicate IDs."],
+            "missing": ["  No missing values."],
+            "invalid": ["  No invalid numeric values."],
+            "anomalies": ["  No anomalous elevations."],
+        },
+    )
     showerror = Mock()
     monkeypatch.setattr(
         TotalStationGUI.filedialog,

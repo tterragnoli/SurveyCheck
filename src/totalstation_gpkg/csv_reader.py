@@ -8,10 +8,6 @@ from pathlib import Path
 from totalstation_gpkg.config import NUMERIC_COLUMNS, REQUIRED_COLUMNS
 
 
-class CSVFormatError(ValueError):
-    """The CSV does not have the required header or well-formed rows."""
-
-
 @dataclass(frozen=True)
 class PointRecord:
     line_number: int
@@ -52,28 +48,28 @@ def read_points(csv_path: str | Path) -> list[PointRecord]:
             reader = csv.DictReader(csv_file)
             fieldnames = reader.fieldnames
             if fieldnames is None:
-                raise CSVFormatError("The CSV is empty or has no header.")
+                raise ValueError("The CSV is empty or has no header.")
             if len(fieldnames) == 1 and ";" in fieldnames[0]:
-                raise CSVFormatError(
+                raise ValueError(
                     "The file header looks semicolon-separated. The file must use "
                     "commas as delimiters and periods as decimal separators."
                 )
             if len(fieldnames) != len(set(fieldnames)):
-                raise CSVFormatError("The header contains duplicate column names.")
+                raise ValueError("The header contains duplicate column names.")
 
             normalized_names = {name.strip(): name for name in fieldnames}
             missing_columns = [
                 column for column in REQUIRED_COLUMNS if column not in normalized_names
             ]
             if missing_columns:
-                raise CSVFormatError(
+                raise ValueError(
                     "Missing required columns in header: " + ", ".join(missing_columns)
                 )
 
             for row in reader:
                 line_number = reader.line_num
                 if None in row:
-                    raise CSVFormatError(
+                    raise ValueError(
                         f"CSV row {line_number} contains more fields than the header."
                     )
 
@@ -107,7 +103,7 @@ def read_points(csv_path: str | Path) -> list[PointRecord]:
                     )
                 )
     except UnicodeDecodeError as exc:
-        raise CSVFormatError(
+        raise ValueError(
             'The file is not valid UTF-8. Save it as "CSV UTF-8" and try again.'
         ) from exc
     return records
