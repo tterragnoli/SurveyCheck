@@ -2,7 +2,7 @@ from pathlib import Path
 
 from pyogrio.errors import DataLayerError
 
-import TotalStation
+import SurveyCheckMenu
 
 
 def _provide_input(monkeypatch, responses):
@@ -38,7 +38,7 @@ def test_choose_csv_keeps_previous_file_for_missing_path_and_folder(
         ],
     )
 
-    TotalStation.main()
+    SurveyCheckMenu.main()
 
     output = capsys.readouterr().out
     assert f"Input CSV file does not exist: {missing_path}" in output
@@ -55,7 +55,7 @@ def test_export_adds_gpkg_extension_and_rejects_folder(
     folder_path.mkdir()
     exported_paths = []
     monkeypatch.setattr(
-        TotalStation,
+        SurveyCheckMenu,
         "export_geopackage",
         lambda _records, path, _crs: exported_paths.append(Path(path)) or 0,
     )
@@ -78,7 +78,7 @@ def test_export_adds_gpkg_extension_and_rejects_folder(
     )
     (tmp_path / "existing.gpkg").touch()
 
-    TotalStation.main()
+    SurveyCheckMenu.main()
 
     output = capsys.readouterr().out
     assert f"Output path is a folder, not a GeoPackage file: {folder_path}" in output
@@ -98,7 +98,7 @@ def test_export_reports_pyogrio_errors_and_returns_to_menu(
     def fail_export(*_args):
         raise DataLayerError("driver could not create the file")
 
-    monkeypatch.setattr(TotalStation, "export_geopackage", fail_export)
+    monkeypatch.setattr(SurveyCheckMenu, "export_geopackage", fail_export)
     _provide_input(
         monkeypatch,
         [
@@ -112,7 +112,7 @@ def test_export_reports_pyogrio_errors_and_returns_to_menu(
         ],
     )
 
-    TotalStation.main()
+    SurveyCheckMenu.main()
 
     output = capsys.readouterr().out
     assert "Error writing GeoPackage: driver could not create the file" in output

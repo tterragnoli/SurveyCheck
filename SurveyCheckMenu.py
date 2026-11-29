@@ -25,6 +25,7 @@ def main() -> None:
 
     while True:
         print()
+        print("SurveyCheck")
         print(f"Input CSV: {input_csv if input_csv is not None else 'Not set'}")
         print(f"CRS: {crs if crs is not None else 'Not set'}")
         print()

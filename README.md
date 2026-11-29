@@ -1,4 +1,4 @@
-# Total Station CSV Validation and GeoPackage Export
+# SurveyCheck: Total Station CSV Validation and GeoPackage Export
 
 Read a total station points CSV, report duplicate IDs, missing values, invalid
 numeric values, and anomalous elevations per code, then export records with
@@ -68,14 +68,14 @@ GeoPackage. Exported attributes retain the source column names, including
 
 ## Interactive menu
 
-Run `python TotalStation.py` to use the interactive text menu. It lets you
+Run `python SurveyCheckMenu.py` to use the interactive text menu. It lets you
 choose the input CSV, set the CRS, check the validation report, and export a
 GeoPackage. Existing output files require confirmation before they are
 overwritten.
 
 ## Graphical interface
 
-Run `python TotalStationGUI.py` to open the Tkinter interface. Choose a CSV,
+Run `python SurveyCheck.py` to open the Tkinter interface. Choose a CSV,
 choose a CRS from the editable dropdown or type another code, check the
 validation report, or export the data to a GeoPackage. The dropdown includes
 common CRS choices for Italy, Germany, and the United Kingdom.
@@ -86,7 +86,7 @@ Install PyInstaller and build the GUI executable from the project root:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install pyinstaller
-.\.venv\Scripts\python.exe -m PyInstaller --windowed --name TotalStation --paths src --collect-all pyogrio --collect-all pyproj TotalStationGUI.py
+.\.venv\Scripts\python.exe -m PyInstaller --windowed --name SurveyCheck --paths src --collect-all pyogrio --collect-all pyproj SurveyCheck.py
 ```
 
 ## Tests

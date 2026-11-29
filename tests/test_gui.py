@@ -2,17 +2,17 @@ from unittest.mock import Mock
 
 from pyogrio.errors import DataLayerError
 
-import TotalStationGUI
+import SurveyCheck
 
 
 def test_extract_crs_code_from_dropdown_entry_and_custom_code():
     assert (
-        TotalStationGUI.extract_crs_code(
+        SurveyCheck.extract_crs_code(
             "EPSG:32632 - WGS 84 / UTM zone 32N"
         )
         == "EPSG:32632"
     )
-    assert TotalStationGUI.extract_crs_code(" EPSG:4326 ") == "EPSG:4326"
+    assert SurveyCheck.extract_crs_code(" EPSG:4326 ") == "EPSG:4326"
 
 
 class _FakeText:
@@ -28,12 +28,12 @@ class _FakeText:
 
 
 def test_choosing_new_csv_clears_the_report(monkeypatch, tmp_path):
-    gui = TotalStationGUI.TotalStationGUI.__new__(TotalStationGUI.TotalStationGUI)
+    gui = SurveyCheck.SurveyCheckGUI.__new__(SurveyCheck.SurveyCheckGUI)
     csv_path = tmp_path / "new.csv"
     gui.path_label = Mock()
     gui.report_text = _FakeText()
     monkeypatch.setattr(
-        TotalStationGUI.filedialog,
+        SurveyCheck.filedialog,
         "askopenfilename",
         lambda **_kwargs: str(csv_path),
     )
@@ -47,7 +47,7 @@ def test_choosing_new_csv_clears_the_report(monkeypatch, tmp_path):
 
 
 def test_gui_shows_pyogrio_export_errors_in_a_message_box(monkeypatch, tmp_path):
-    gui = TotalStationGUI.TotalStationGUI.__new__(TotalStationGUI.TotalStationGUI)
+    gui = SurveyCheck.SurveyCheckGUI.__new__(SurveyCheck.SurveyCheckGUI)
     gui.root = object()
     gui.csv_path = tmp_path / "points.csv"
     gui.crs_entry = Mock()
@@ -63,12 +63,12 @@ def test_gui_shows_pyogrio_export_errors_in_a_message_box(monkeypatch, tmp_path)
     )
     showerror = Mock()
     monkeypatch.setattr(
-        TotalStationGUI.filedialog,
+        SurveyCheck.filedialog,
         "asksaveasfilename",
         lambda **_kwargs: str(tmp_path / "points.gpkg"),
     )
-    monkeypatch.setattr(TotalStationGUI, "export_geopackage", _fail_export)
-    monkeypatch.setattr(TotalStationGUI.messagebox, "showerror", showerror)
+    monkeypatch.setattr(SurveyCheck, "export_geopackage", _fail_export)
+    monkeypatch.setattr(SurveyCheck.messagebox, "showerror", showerror)
 
     gui._export_geopackage()
 
@@ -79,7 +79,7 @@ def test_gui_shows_pyogrio_export_errors_in_a_message_box(monkeypatch, tmp_path)
 
 
 def test_gui_exports_with_only_the_crs_code(monkeypatch, tmp_path):
-    gui = TotalStationGUI.TotalStationGUI.__new__(TotalStationGUI.TotalStationGUI)
+    gui = SurveyCheck.SurveyCheckGUI.__new__(SurveyCheck.SurveyCheckGUI)
     gui.root = object()
     gui.csv_path = tmp_path / "points.csv"
     gui.crs_entry = Mock()
@@ -96,12 +96,12 @@ def test_gui_exports_with_only_the_crs_code(monkeypatch, tmp_path):
     )
     export = Mock(return_value=1)
     monkeypatch.setattr(
-        TotalStationGUI.filedialog,
+        SurveyCheck.filedialog,
         "asksaveasfilename",
         lambda **_kwargs: str(tmp_path / "points.gpkg"),
     )
-    monkeypatch.setattr(TotalStationGUI, "export_geopackage", export)
-    monkeypatch.setattr(TotalStationGUI.messagebox, "showinfo", Mock())
+    monkeypatch.setattr(SurveyCheck, "export_geopackage", export)
+    monkeypatch.setattr(SurveyCheck.messagebox, "showinfo", Mock())
 
     gui._export_geopackage()
 

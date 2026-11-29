@@ -20,10 +20,10 @@ def extract_crs_code(value: str) -> str:
     return value.split(" - ", 1)[0].strip()
 
 
-class TotalStationGUI:
+class SurveyCheckGUI:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
-        self.root.title("Total Station CSV Validation")
+        self.root.title("SurveyCheck")
         self.root.minsize(600, 400)
         self.csv_path: Path | None = None
 
@@ -144,7 +144,7 @@ class TotalStationGUI:
 
 def main() -> None:
     root = tk.Tk()
-    TotalStationGUI(root)
+    SurveyCheckGUI(root)
     root.mainloop()
 
 
