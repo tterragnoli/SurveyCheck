@@ -78,6 +78,15 @@ Run `python TotalStationGUI.py` to open the Tkinter interface. Choose a CSV,
 enter a CRS such as `EPSG:32632`, check the validation report, or export the
 data to a GeoPackage.
 
+## Building a Windows executable
+
+Install PyInstaller and build the GUI executable from the project root:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install pyinstaller
+.\.venv\Scripts\python.exe -m PyInstaller --windowed --name TotalStation --paths src --collect-all pyogrio --collect-all pyproj TotalStationGUI.py
+```
+
 ## Tests
 
 ```powershell

@@ -13,3 +13,6 @@ ENV/
 .env/
 .tox/
 *.gpkg
+build/
+dist/
+*.spec
