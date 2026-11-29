@@ -5,6 +5,12 @@ from pyogrio.errors import DataLayerError
 import SurveyCheckMenu
 
 
+def test_add_gpkg_extension_preserves_existing_suffix():
+    assert SurveyCheckMenu._add_gpkg_extension(Path("survey_29.11")) == Path(
+        "survey_29.11.gpkg"
+    )
+
+
 def _provide_input(monkeypatch, responses):
     answers = iter(responses)
     prompts = []

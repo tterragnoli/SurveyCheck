@@ -54,6 +54,7 @@ python -m totalstation_gpkg.cli path\to\survey.csv path\to\output.gpkg --crs EPS
 
 The output GeoPackage contains a `points` layer. Replace `EPSG:XXXX` with the
 correct CRS identifier; the example uses `EPSG:32632`.
+Only the `id`, `x`, `y`, `z`, and `codice` attributes are exported.
 
 The CLI prints validation findings to the console. Blank IDs are reported as
 missing and are not treated as duplicates. Elevations are evaluated separately

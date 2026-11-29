@@ -10,6 +10,9 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "geopandas>=1.0",
+    "pyproj",
+    "shapely",
+    "pyogrio",
 ]
 
 [project.optional-dependencies]

@@ -19,6 +19,12 @@ def _clean_path(value: str) -> Path:
     return Path(value)
 
 
+def _add_gpkg_extension(output_path: Path) -> Path:
+    if output_path.name.lower().endswith(".gpkg"):
+        return output_path
+    return output_path.with_name(output_path.name + ".gpkg")
+
+
 def main() -> None:
     input_csv: Path | None = None
     crs: str | None = None
@@ -84,12 +90,7 @@ def main() -> None:
                     raise ValueError(
                         f"Output path is a folder, not a GeoPackage file: {output_path}"
                     )
-                if output_path.suffix.lower() != ".gpkg":
-                    output_path = output_path.with_suffix(".gpkg")
-                if output_path.is_dir():
-                    raise ValueError(
-                        f"Output path is a folder, not a GeoPackage file: {output_path}"
-                    )
+                output_path = _add_gpkg_extension(output_path)
                 if output_path.exists():
                     confirmation = input(
                         f"{output_path} already exists. Overwrite? [y/N]: "
