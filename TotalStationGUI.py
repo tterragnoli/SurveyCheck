@@ -9,9 +9,15 @@ from pyproj import CRS
 from pyproj.exceptions import CRSError
 
 from totalstation_gpkg.cli import format_validation_report
+from totalstation_gpkg.config import CRS_OPTIONS_BY_COUNTRY
 from totalstation_gpkg.csv_reader import PointRecord, read_points
 from totalstation_gpkg.geopackage import export_geopackage
 from totalstation_gpkg.validation import validate_points
+
+
+def extract_crs_code(value: str) -> str:
+    """Return the CRS code from a dropdown entry or typed value."""
+    return value.split(" - ", 1)[0].strip()
 
 
 class TotalStationGUI:
@@ -33,9 +39,18 @@ class TotalStationGUI:
         ttk.Label(controls, text="CRS:").grid(
             row=1, column=0, sticky=tk.W, pady=(10, 0)
         )
-        self.crs_entry = ttk.Entry(controls)
+        crs_options = []
+        for country_options in CRS_OPTIONS_BY_COUNTRY.values():
+            for option in country_options:
+                crs_options.append(option)
+        self.crs_entry = ttk.Combobox(
+            controls,
+            values=crs_options,
+            state="normal",
+        )
+        self.crs_entry.set("")
         self.crs_entry.grid(row=1, column=1, sticky=tk.EW, pady=(10, 0))
-        ttk.Label(controls, text="e.g. EPSG:32632").grid(
+        ttk.Label(controls, text="Choose or type a CRS code").grid(
             row=1, column=2, sticky=tk.W, padx=(8, 0), pady=(10, 0)
         )
 
@@ -88,7 +103,7 @@ class TotalStationGUI:
             messagebox.showerror("Unable to check data", str(error), parent=self.root)
 
     def _export_geopackage(self) -> None:
-        crs = self.crs_entry.get().strip()
+        crs = extract_crs_code(self.crs_entry.get())
         try:
             if self.csv_path is None:
                 raise ValueError("Choose an input CSV file first.")

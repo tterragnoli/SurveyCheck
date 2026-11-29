@@ -42,7 +42,8 @@ The required CSV columns are `id`, `x`, `y`, `z`, and `codice`. The input
 header must retain `codice` because it is part of the specified source format.
 The CSV must be UTF-8 with a header row and comma delimiters. X, Y, and Z must
 use a period as the decimal separator. When saving in spreadsheet software,
-choose the "CSV UTF-8" format.
+choose the "CSV UTF-8" format. The `x` column must contain easting and the `y`
+column must contain northing.
 
 To process another file, replace the input and output paths and provide the
 CRS that matches your survey data:
@@ -75,8 +76,9 @@ overwritten.
 ## Graphical interface
 
 Run `python TotalStationGUI.py` to open the Tkinter interface. Choose a CSV,
-enter a CRS such as `EPSG:32632`, check the validation report, or export the
-data to a GeoPackage.
+choose a CRS from the editable dropdown or type another code, check the
+validation report, or export the data to a GeoPackage. The dropdown includes
+common CRS choices for Italy, Germany, and the United Kingdom.
 
 ## Building a Windows executable
 
