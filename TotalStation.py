@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from pyogrio.errors import DataLayerError, DataSourceError
 from pyproj import CRS
 from pyproj.exceptions import CRSError
 
@@ -38,10 +39,14 @@ def main() -> None:
         if choice == "1":
             try:
                 value = input("Input CSV path: ")
-                input_csv = _clean_path(value)
-                if not input_csv.is_file():
-                    raise OSError(f"File not found: {input_csv}")
-                print(f"Input CSV set to: {input_csv}")
+                candidate = _clean_path(value)
+                if not candidate.exists():
+                    print(f"Error: Input CSV file does not exist: {candidate}")
+                elif candidate.is_dir():
+                    print(f"Error: Input path is a folder, not a CSV file: {candidate}")
+                else:
+                    input_csv = candidate
+                    print(f"Input CSV set to: {input_csv}")
             except (OSError, ValueError) as error:
                 print(f"Error: {error}")
         elif choice == "2":
@@ -74,6 +79,16 @@ def main() -> None:
                 if not output_value:
                     raise ValueError("The output path cannot be empty.")
                 output_path = _clean_path(output_value)
+                if output_path.is_dir():
+                    raise ValueError(
+                        f"Output path is a folder, not a GeoPackage file: {output_path}"
+                    )
+                if output_path.suffix.lower() != ".gpkg":
+                    output_path = output_path.with_suffix(".gpkg")
+                if output_path.is_dir():
+                    raise ValueError(
+                        f"Output path is a folder, not a GeoPackage file: {output_path}"
+                    )
                 if output_path.exists():
                     confirmation = input(
                         f"{output_path} already exists. Overwrite? [y/N]: "
@@ -93,6 +108,8 @@ def main() -> None:
                     print(
                         f"Excluded {excluded} records without valid X and Y coordinates."
                     )
+            except (DataLayerError, DataSourceError) as error:
+                print(f"Error writing GeoPackage: {error}")
             except (CSVFormatError, CRSError, OSError, ValueError) as error:
                 print(f"Error: {error}")
         elif choice == "5":

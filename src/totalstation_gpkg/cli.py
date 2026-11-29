@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 from typing import Sequence
 
+from pyogrio.errors import DataLayerError, DataSourceError
 from pyproj import CRS
 from pyproj.exceptions import CRSError
 
@@ -79,6 +80,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         report = validate_points(records)
         print(format_validation_report(report))
         exported = export_geopackage(records, args.output_gpkg, args.crs)
+    except (DataLayerError, DataSourceError) as error:
+        parser.error(f"Error writing GeoPackage: {error}")
     except (CSVFormatError, CRSError, OSError, ValueError) as error:
         parser.error(str(error))
 

@@ -4,6 +4,7 @@ import tkinter as tk
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
 
+from pyogrio.errors import DataLayerError, DataSourceError
 from pyproj import CRS
 from pyproj.exceptions import CRSError
 
@@ -66,6 +67,9 @@ class TotalStationGUI:
         if selected:
             self.csv_path = Path(selected)
             self.path_label.configure(text=selected)
+            self.report_text.configure(state=tk.NORMAL)
+            self.report_text.delete("1.0", tk.END)
+            self.report_text.configure(state=tk.DISABLED)
 
     def _read_and_validate(self) -> tuple[list[PointRecord], ValidationReport]:
         if self.csv_path is None:
@@ -111,6 +115,12 @@ class TotalStationGUI:
                 "Export complete",
                 f"Exported {exported} points.\nExcluded {excluded} records "
                 "without valid X and Y coordinates.",
+                parent=self.root,
+            )
+        except (DataLayerError, DataSourceError) as error:
+            messagebox.showerror(
+                "Unable to export",
+                f"Error writing GeoPackage: {error}",
                 parent=self.root,
             )
         except (CSVFormatError, CRSError, OSError, ValueError) as error:

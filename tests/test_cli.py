@@ -1,4 +1,8 @@
+import pytest
+from pyogrio.errors import DataSourceError
+
 from totalstation_gpkg.cli import format_validation_report
+import totalstation_gpkg.cli as cli
 from totalstation_gpkg.validation import (
     AnomalousHeight,
     DuplicateID,
@@ -34,3 +38,29 @@ def test_format_validation_report_describes_empty_report():
     assert "No missing values." in text
     assert "No invalid numeric values." in text
     assert "No anomalous elevations." in text
+
+
+def test_cli_reports_pyogrio_export_errors(monkeypatch, capsys, tmp_path):
+    report = ValidationReport((), (), (), ())
+    monkeypatch.setattr(cli, "read_points", lambda _path: [])
+    monkeypatch.setattr(cli, "validate_points", lambda _records: report)
+    monkeypatch.setattr(cli, "export_geopackage", _fail_export)
+
+    with pytest.raises(SystemExit) as exc_info:
+        cli.main(
+            [
+                str(tmp_path / "input.csv"),
+                str(tmp_path / "output.gpkg"),
+                "--crs",
+                "EPSG:32632",
+            ]
+        )
+
+    assert exc_info.value.code == 2
+    assert "Error writing GeoPackage: driver could not create the file" in (
+        capsys.readouterr().err
+    )
+
+
+def _fail_export(*_args):
+    raise DataSourceError("driver could not create the file")

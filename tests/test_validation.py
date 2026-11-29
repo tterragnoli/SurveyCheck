@@ -84,3 +84,17 @@ def test_validation_tolerance_ignores_close_elevations_when_mad_is_zero():
     report = validate_points(records)
 
     assert report.anomalous_heights == ()
+
+
+def test_validation_ignores_exact_tolerance_with_floating_point_rounding():
+    records = [
+        _record(2, "A", 150.0),
+        _record(3, "B", 150.0),
+        _record(4, "C", 150.0),
+        _record(5, "D", 150.0),
+        _record(6, "E", 150.02),
+    ]
+
+    report = validate_points(records)
+
+    assert report.anomalous_heights == ()

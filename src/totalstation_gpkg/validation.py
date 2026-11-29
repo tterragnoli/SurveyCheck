@@ -83,7 +83,7 @@ def validate_points(records: list[PointRecord]) -> ValidationReport:
         group_median = median(heights)
         mad = median([abs(height - group_median) for height in heights])
         for record in group:
-            if abs(record.z - group_median) <= HEIGHT_TOLERANCE:
+            if abs(record.z - group_median) <= HEIGHT_TOLERANCE + 1e-12:
                 continue
             if mad == 0:
                 if record.z == group_median:
